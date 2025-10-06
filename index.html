@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trắc nghiệm kiến thức: Sẩy Thai</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f4f8; /* Light blue-gray background */
+            scroll-behavior: smooth;
+        }
+        .watermark {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(-30deg);
+            font-size: 8vw;
+            font-weight: 700;
+            color: rgba(100, 116, 139, 0.1); /* Slate color with low opacity */
+            z-index: 0;
+            pointer-events: none;
+            user-select: none;
+        }
+        .quiz-container {
+            position: relative;
+            z-index: 1;
+        }
+        .option-label {
+            transition: all 0.2s ease-in-out;
+            cursor: pointer;
+        }
+        .option-label.correct {
+            background-color: #d1fae5; /* Green 100 */
+            border-color: #10b981; /* Green 500 */
+            color: #065f46; /* Green 800 */
+        }
+        .option-label.incorrect {
+            background-color: #fee2e2; /* Red 100 */
+            border-color: #ef4444; /* Red 500 */
+            color: #991b1b; /* Red 800 */
+        }
+        .option-label.selected {
+            border-color: #3b82f6; /* Blue 500 */
+            box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.4);
+        }
+        input[type="radio"]:checked + .option-label {
+            border-color: #3b82f6; /* Blue 500 */
+            box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.4);
+        }
+        input[type="radio"] {
+            display: none;
+        }
+        .explanation {
+            background-color: #e0f2fe; /* Sky 100 */
+            border-left: 4px solid #0ea5e9; /* Sky 500 */
+            color: #0c4a6e; /* Sky 800 */
+        }
+    </style>
+</head>
+<body class="text-slate-800">
+    <div class="watermark">TEAMDRCAT</div>
+
+    <div id="top" class="quiz-container max-w-4xl mx-auto p-4 md:p-8">
+        <header class="text-center mb-8">
+            <h1 class="text-3xl md:text-4xl font-bold text-sky-700 flex items-center justify-center gap-3">
+                <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-sky-500"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"></path></svg>
+                ÔN TẬP CÙNG TEAMDRCAT
+            </h1>
+            <p class="text-slate-500 mt-2">Bài trắc nghiệm kiến thức chuyên đề: Sẩy Thai</p>
+        </header>
+
+        <div id="results-container" class="hidden bg-white p-6 rounded-lg shadow-md mb-6 text-center sticky top-4 z-10">
+            <h2 id="score-text" class="text-2xl font-bold"></h2>
+        </div>
+
+        <form id="quiz-form" class="space-y-6">
+            <!-- Questions will be dynamically inserted here -->
+        </form>
+
+        <div class="mt-8 text-center">
+            <button id="submit-btn" type="button" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-lg shadow-lg transition-transform transform hover:scale-105">
+                Nộp bài
+            </button>
+            <button id="retry-btn" type="button" class="hidden bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-8 rounded-lg shadow-lg transition-transform transform hover:scale-105">
+                Làm lại
+            </button>
+        </div>
+
+        <footer class="mt-12 text-center text-sm text-slate-600">
+            <p class="font-bold">DỮ LIỆU ĐƯỢC BIÊN SOẠN VÀ TỔNG HỢP BỞI TEAMDRCAT</p>
+        </footer>
+    </div>
+
+    <script>
+        const quizData = [
+            { question: "Tất cả những câu sau đây về sẩy thai đều đúng, NGOẠI TRỪ:", options: ["Gọi là sẩy thai khi trọng lượng thai nhi tống xuất ra ngoài <500 gr.", "Xuất độ sẩy thai sớm cao hơn so với sẩy thai muộn.", "Giao hợp trong lúc có thai là một nguyên nhân chính gây sẩy thai.", "Hiệu quả điều trị dọa sẩy với progesterone chưa được kiểm chứng."], answer: 2, explanation: "Giao hợp trong lúc có thai không phải là nguyên nhân chính gây sẩy thai, trừ khi có chống chỉ định đặc biệt từ bác sĩ (như dọa sẩy thai, hở eo tử cung...). Các nguyên nhân chính thường liên quan đến bất thường nhiễm sắc thể, rối loạn nội tiết, nhiễm trùng..." },
+            { question: "Gọi là sẩy thai sớm khi thai bị sẩy vào thời điểm nào?", options: ["Trước tuần lễ vô kinh thứ 10.", "Trước tuần lễ vô kinh thứ 12.", "Trước tuần lễ vô kinh thứ 16.", "Trước tuần lễ vô kinh thứ 20."], answer: 2, explanation: "Sẩy thai được phân loại thành sẩy thai sớm và muộn. Mốc 16 tuần là một trong những cách phân chia được đề cập trong một số tài liệu, mặc dù mốc 12 tuần cũng thường được sử dụng rộng rãi." },
+            { question: "Điều nào sau đây KHÔNG gây tăng tỉ lệ sẩy thai:", options: ["Mẹ lớn tuổi.", "Cha lớn tuổi.", "Mẹ có u xơ tử cung.", "Tử cung nhi hóa.", "Khung chậu hẹp."], answer: 4, explanation: "Khung chậu hẹp là một nguyên nhân gây đẻ khó trong giai đoạn chuyển dạ đủ tháng, không phải là nguyên nhân gây sẩy thai. Sẩy thai xảy ra khi thai còn quá nhỏ để bị ảnh hưởng bởi kích thước khung chậu của mẹ." },
+            { question: "Sẩy thai tự nhiên nguyên nhân thường do:", options: ["Mẹ nhiễm khuẩn cấp", "Tử cung đổ sau", "Tử cung dị dạng", "Tử cung nhiều nhân", "Tử cung kém phát triển."], answer: 0, explanation: "Các bệnh nhiễm khuẩn cấp tính ở mẹ (như cúm, sốt rét, thương hàn...) gây sốt cao, giải phóng độc tố có thể kích thích co bóp tử cung và gây sẩy thai." },
+            { question: "Sẩy thai liên tiếp nguyên nhân thường do:", options: ["Mẹ bị sang chấn", "Mẹ bị Cúm", "Mẹ bị lao phổi.", "Đa thai", "Bất thường nhiễm sắc thể ở thai."], answer: 4, explanation: "Bất thường nhiễm sắc thể của phôi thai là nguyên nhân hàng đầu gây sẩy thai, đặc biệt là sẩy thai liên tiếp trong 3 tháng đầu thai kỳ." },
+            { question: "Ngoài thai kỳ, hở eo tử cung được chuẩn đoán khi đút lọt que HéGar số mấy qua cổ tử cung dễ dàng:", options: ["Số 3", "Số 4", "Số 6", "Số 9", "Số 11"], answer: 3, explanation: "Tiêu chuẩn chẩn đoán hở eo tử cung ngoài thai kỳ là khi có thể đưa que Hegar số 8 hoặc 9 qua lỗ trong cổ tử cung một cách dễ dàng mà không gây đau." },
+            { question: "Triệu chứng của sẩy thai khó tránh:", options: ["Ra máu sẫm lượng ít", "Đau lưng", "Cảm giác tức nặng, nặng bụng dưới hoặc đau lưng.", "Tử cung hình con quay."], answer: 3, explanation: "Tử cung hình con quay là dấu hiệu cho thấy cổ tử cung đã xóa và mở, đoạn dưới thành lập. Đây là dấu hiệu của quá trình sẩy thai không thể cứu vãn được nữa." },
+            { question: "Nguyên nhân nào sau đây ít nguy cơ gây sảy thai nhất:", options: ["Tử cung kém phát triển", "Hở eo tử cung", "Tử cung đôi", "U xơ tử cung dưới thanh mạc có cuống."], answer: 3, explanation: "U xơ tử cung dưới thanh mạc có cuống nằm ở mặt ngoài của tử cung nên ít ảnh hưởng đến buồng tử cung và sự phát triển của thai nhi nhất so với các loại khác." },
+            { question: "Nguyên nhân sảy thai nào sau đây không điều trị được:", options: ["U xơ tử cung", "Hở eo tử cung", "Rối loạn nhiễm sắc thể", "Nhiễm trùng cấp tính"], answer: 2, explanation: "Rối loạn nhiễm sắc thể là những bất thường về mặt di truyền của phôi thai. Hiện tại, y học chưa có phương pháp can thiệp để sửa chữa những rối loạn này." },
+            { question: "Sẩy thai liên tiếp trường hợp nào sau đây ÍT GẶP NHẤT:", options: ["Hở eo tử cung.", "Bất đồng yếu tố Rh.", "Lao động vất vả nặng nhọc.", "Tử cung nhi tính."], answer: 2, explanation: "Lao động nặng nhọc có thể là một yếu tố nguy cơ, nhưng không được xem là nguyên nhân chính và thường gặp của sẩy thai liên tiếp so với các nguyên nhân bệnh lý thực thể khác như hở eo tử cung hay bất đồng nhóm máu." },
+            { question: "Biện pháp nào sau đây quan trọng nhất trong điều trị doạ sẩy thai:", options: ["Thuốc giảm cơn co tử cung.", "Nghỉ ngơi tuyệt đối.", "Nội tiết progesteron.", "Chế độ ăn tránh táo bón."], answer: 1, explanation: "Nghỉ ngơi tuyệt đối tại giường là biện pháp hàng đầu và quan trọng nhất, giúp giảm các kích thích lên tử cung, giảm co bóp và tạo điều kiện cho thai nhi ổn định." },
+            { question: "Triệu chứng nào sau đây không gặp trong doạ sẩy thai:", options: ["Ra máu âm đạo ít một.", "Tức bụng dưới.", "Cổ tử cung đóng kín.", "Dấu hiệu con quay."], answer: 3, explanation: "Dấu hiệu con quay (cổ tử cung xóa mở) là triệu chứng của sẩy thai khó tránh hoặc đang sẩy. Trong dọa sẩy thai, cổ tử cung vẫn còn dài và đóng kín." },
+            { question: "Doạ sẩy thai ít chẩn đoán nhầm với bệnh nào sau đây:", options: ["Chửa trứng.", "Chửa ngoài tử cung.", "Sỏi thận.", "Viêm phần phụ."], answer: 2, explanation: "Sỏi thận gây đau ở vùng hông lưng, thường đau dữ dội và có thể lan xuống dưới. Triệu chứng này khác biệt rõ ràng với triệu chứng đau tức bụng dưới và ra máu âm đạo của dọa sẩy thai." },
+            { question: "Nguyên nhân thường gặp nhất của sẩy thai 3 tháng đầu là:", options: ["Bất thường về nhiễm sắc thể.", "Mẹ bị thiểu giáp.", "Mẹ bị tiểu đường.", "Giảm Protein/trên máu mẹ."], answer: 0, explanation: "Khoảng 50-60% các trường hợp sẩy thai trong tam cá nguyệt đầu tiên là do bất thường về số lượng hoặc cấu trúc nhiễm sắc thể của phôi thai." },
+            { question: "Xét nghiệm bắt buộc trước khi khâu cổ tử cung là:", options: ["HBsAg.", "Siêu âm.", "HIV.", "Phiến đồ âm đạo nội tiết."], answer: 1, explanation: "Siêu âm là xét nghiệm bắt buộc để đánh giá tình trạng thai: xác định thai còn sống, tuổi thai chính xác, và loại trừ các bất thường khác chống chỉ định thực hiện thủ thuật." },
+            { question: "Theo định nghĩa sảy thai, thai và rau bị tống ra khỏi buồng tử cung ở tuổi thai là:", options: ["<24 tuần.", "<22 tuần.", "<26 tuần", "<28 tuần"], answer: 1, explanation: "Theo định nghĩa của Tổ chức Y tế Thế giới (WHO), sẩy thai là sự kết thúc thai nghén trước khi thai có thể sống được, tức là trước tuần thứ 22 của thai kỳ hoặc khi thai nặng dưới 500g." },
+            { question: "Hở eo tử cung do các nguyên nhân sau, NGOẠI TRỪ:", options: ["Do nong cổ tử cung không đúng kỹ thuật.", "Do rách cổ tử cung ở lần sinh trước.", "Do phẫu thuật bóc nhân xơ tử cung.", "Do cắt đoạn hay khoét chóp cổ tử cung."], answer: 2, explanation: "Phẫu thuật bóc nhân xơ tử cung, đặc biệt là các khối u dưới thanh mạc hoặc trong cơ không xâm lấn vào buồng tử cung, thường không phải là nguyên nhân trực tiếp gây hở eo tử cung." },
+            { question: "Phương pháp có giá trị nhất để phân biệt ra máu âm đạo do doạ xảy thai và do tổn thương đường sinh dục là:", options: ["Siêu âm hai chiều.", "Thăm âm đạo bằng tay.", "Đặt mỏ vịt quan sát.", "Khai thác bệnh sử"], answer: 2, explanation: "Đặt mỏ vịt cho phép quan sát trực tiếp âm đạo và cổ tử cung, giúp xác định nguồn chảy máu là từ trong buồng tử cung (dọa sẩy) hay từ các tổn thương tại chỗ như polyp, viêm loét..." },
+            { question: "Cách phân biệt nhanh nhất giữa doạ sẩy thai và chửa trứng là dựa vào:", options: ["Siêu âm.", "Chụp X quang tử cung không chuẩn bị.", "Chụp X quang tử cung có chuẩn bị.", "Định lượng hCG."], answer: 0, explanation: "Siêu âm cung cấp hình ảnh đặc trưng giúp phân biệt nhanh chóng: hình ảnh túi thai trong dọa sẩy và hình ảnh 'bão tuyết' hoặc 'ruột bánh mì' trong chửa trứng, và thường không thấy phôi thai." },
+            { question: "Nguyên nhân gây sẩy thai liên tiếp hay gặp nhất là:", options: ["Bất thường nhiễm sắc thể", "Hở eo tử cung", "Dị dạng: tử cung đôi, tử cung 2 sừng", "Mẹ suy dinh dưỡng, thiếu máu mãn"], answer: 0, explanation: "Bất thường nhiễm sắc thể của bố, mẹ hoặc của chính phôi thai là nhóm nguyên nhân phổ biến nhất gây nên tình trạng sẩy thai liên tiếp." },
+            { question: "Tất cả các câu sau đây về sẩy thai đều đúng, NGOẠI TRỪ:", options: ["Sẩy thai trước tuần lễ thứ 10 thường là sẩy không trọn", "Nhiễm khuẩn gây tăng nhiệt độ của mẹ đều có thể gây sẩy thai", "Xuất độ sẩy thai sớm cao hơn so với sẩy thai muộn", "50 - 60% các trường hợp sẩy thai sớm là do sai lạc nhiễm sắc thể"], answer: 0, explanation: "Sẩy thai trước tuần lễ thứ 10 thường là sẩy trọn do phôi thai còn nhỏ và màng rụng chưa phát triển mạnh, dễ bong ra hoàn toàn. Sẩy không trọn (sót nhau) thường xảy ra ở tuổi thai lớn hơn." },
+            { question: "Một sản phụ sẩy thai 3 lần kế tiếp nhau, lần sẩy thai sau có tuổi thai nhỏ hơn lần sẩy thai trước, thai ra còn tươi sống. Nghĩ đến bệnh lý nào sau đây:", options: ["Dọa sẩy thai", "Sẩy thai đang diễn tiến", "Sẩy thai liên tiếp", "Thể giả sẩy của thai ngoài tử cung"], answer: 2, explanation: "Theo định nghĩa, sẩy thai từ 3 lần liên tiếp trở lên được gọi là sẩy thai liên tiếp. Đây là một tình trạng bệnh lý cần được thăm khám và tìm nguyên nhân." },
+            { question: "Nguyên nhân gây sảy thai tự nhiên ở mẹ do nhiễm khuẩn cấp", options: ["Đúng", "Sai"], answer: 0, explanation: "Đúng. Các bệnh nhiễm khuẩn cấp tính làm tăng thân nhiệt, giải phóng độc tố của vi khuẩn có thể gây co bóp tử cung, gây hại cho thai và dẫn đến sẩy thai." },
+            { question: "Nguyên nhân gây sảy thai tự nhiên ở mẹ do sang chấn cơ học", options: ["Đúng", "Sai"], answer: 0, explanation: "Đúng. Một sang chấn mạnh, tác động trực tiếp hoặc gián tiếp vào vùng bụng có thể gây tổn thương cho thai và tử cung, dẫn đến sẩy thai." },
+            { question: "Nguyên nhân gây sảy thai tự nhiên ở mẹ do nhiễm độc cấp.", options: ["Đúng", "Sai"], answer: 0, explanation: "Đúng. Việc tiếp xúc với các chất độc như chì, thủy ngân, thuốc trừ sâu, hoặc một số loại thuốc... có thể gây độc cho thai nhi và gây sẩy thai." },
+            { question: "Nguyên nhân gây sảy thai tự nhiên ở mẹ do U xơ tử cung:", options: ["Đúng", "Sai"], answer: 1, explanation: "Sai. U xơ tử cung, đặc biệt là u xơ dưới niêm mạc, thường là nguyên nhân gây sẩy thai liên tiếp hơn là một lần sẩy thai tự nhiên đơn lẻ." },
+            { question: "Nguyên nhân gây sảy thai tự nhiên ở mẹ do hở eo tử cung", options: ["Đúng", "Sai"], answer: 1, explanation: "Sai. Hở eo tử cung là một nguyên nhân bệnh lý gây sẩy thai liên tiếp, đặc trưng bởi sẩy thai ở tam cá nguyệt thứ hai, không phải là nguyên nhân thường gặp của sẩy thai tự nhiên một lần." },
+            { question: "Nguyên nhân gây sảy thai liên tiếp ở mẹ do bất đồng nhóm máu giữa mẹ và con", options: ["Đúng", "Sai"], answer: 0, explanation: "Đúng. Bất đồng nhóm máu Rh (mẹ Rh âm, con Rh dương) có thể gây phản ứng miễn dịch ở mẹ, tạo kháng thể tấn công hồng cầu của thai nhi, dẫn đến thiếu máu, phù thai và sẩy thai liên tiếp." },
+            { question: "Nguyên nhân gây sảy thai liên tiếp ở mẹ do tử cung kém phát triển", options: ["Đúng", "Sai"], answer: 0, explanation: "Đúng. Tử cung kém phát triển (tử cung nhi hóa) có buồng tử cung hẹp, lớp nội mạc mỏng, không đủ khả năng để thai nhi làm tổ và phát triển, dẫn đến sẩy thai liên tiếp." },
+            { question: "Nguyên nhân gây sảy thai liên tiếp ở mẹ do dị dạng tử cung", options: ["Đúng", "Sai"], answer: 0, explanation: "Đúng. Các dị dạng như tử cung đôi, tử cung có vách ngăn... làm thay đổi hình dạng và thể tích buồng tử cung, ảnh hưởng đến sự làm tổ và phát triển của thai." },
+            { question: "Nguyên nhân gây sảy thai liên tiếp ở mẹ do nhiễm khuẩn cấp", options: ["Đúng", "Sai"], answer: 1, explanation: "Sai. Nhiễm khuẩn cấp thường là nguyên nhân gây sẩy thai ở một thai kỳ đơn lẻ, không phải là nguyên nhân lặp đi lặp lại gây sẩy thai liên tiếp." },
+            { question: "Nguyên nhân gây sảy thai liên tiếp ở mẹ do nhiễm độc cấp", options: ["Đúng", "Sai"], answer: 1, explanation: "Sai. Tương tự nhiễm khuẩn cấp, nhiễm độc cấp thường gây sẩy thai một lần tại thời điểm phơi nhiễm, không phải là nguyên nhân mạn tính gây sẩy thai liên tiếp." },
+            { question: "Triệu chứng của doạ sảy thai là: Ra huyết đường âm đạo màu đỏ lượng ít", options: ["Đúng", "Sai"], answer: 0, explanation: "Đúng. Ra huyết âm đạo với số lượng ít, màu đỏ tươi hoặc sẫm là một trong những triệu chứng lâm sàng điển hình và sớm nhất của dọa sẩy thai." },
+            { question: "Triệu chứng của doạ sảy thai là: Đau vùng hạ vị từng cơn.", options: ["Đúng", "Sai"], answer: 1, explanation: "Sai. Trong dọa sẩy thai, bệnh nhân thường chỉ cảm thấy tức nặng, âm ỉ ở bụng dưới. Đau từng cơn là dấu hiệu của cơn co tử cung, cho thấy tình trạng đang sẩy thai." },
+            { question: "Triệu chứng của doạ sảy thai là: Tử cung tương xứng với tuổi thai", options: ["Đúng", "Sai"], answer: 0, explanation: "Đúng. Trong dọa sẩy thai, thai nhi vẫn đang phát triển bình thường, do đó kích thước tử cung khi thăm khám vẫn phù hợp với tuổi thai." },
+            { question: "Triệu chứng của doạ sảy thai là: Cổ tử cung có hình con quay", options: ["Đúng", "Sai"], answer: 1, explanation: "Sai. Cổ tử cung hình con quay là dấu hiệu của sẩy thai khó tránh, khi cổ tử cung đã xóa và mở. Trong dọa sẩy thai, cổ tử cung phải còn dài và đóng kín." },
+            { question: "Triệu chứng của đang sảy thai là: Đau âm ỉ hoặc tức nặng bụng dưới:", options: ["Đúng", "Sai"], answer: 1, explanation: "Sai. Triệu chứng đau trong đang sẩy thai là đau quặn từng cơn ở vùng hạ vị do cơn co tử cung, không phải đau âm ỉ." },
+            { question: "Triệu chứng của đang sảy thai là: Cổ tử cung còn dài đóng kín.", options: ["Đúng", "Sai"], answer: 1, explanation: "Sai. Trong đang sẩy thai, cổ tử cung đã bị xóa ngắn và mở ra để tống thai ra ngoài." },
+            { question: "Triệu chứng của đang sảy thai là: Các túi cùng căng đầy và đau.", options: ["Đúng", "Sai"], answer: 0, explanation: "Đúng. Máu chảy từ buồng tử cung có thể đọng lại ở túi cùng sau của âm đạo, làm cho túi cùng căng phồng và gây đau khi bác sĩ thăm khám." },
+            { question: "Triệu chứng của đang sảy thai là: Sờ thấy rau thai thập thò ở cổ tử cung.", options: ["Đúng", "Sai"], answer: 0, explanation: "Đúng. Khi cổ tử cung đã mở, bác sĩ có thể sờ thấy bọc ối, các phần của thai hoặc rau thập thò ở lỗ cổ tử cung. Đây là dấu hiệu chắc chắn của sẩy thai đang diễn tiến." },
+            { question: "Sẩy thai tái phát ở tam cá nguyệt giữa với đặc điểm xảy ra rất nhanh gợi ý đến chẩn đoán nào sau đây?", options: ["Bất thường của trứng thụ tinh.", "U xơ tử cung.", "Bệnh cường giáp của mẹ.", "Hở eo tử cung."], answer: 3, explanation: "Sẩy thai ở tam cá nguyệt giữa (tuần 16-22), diễn ra nhanh chóng, thường không kèm theo đau bụng nhiều là triệu chứng rất điển hình của hở eo tử cung, do cổ tử cung không đủ sức giữ thai khi thai lớn dần." },
+            { question: "Một phụ nữ sẩy thai đã 3 tuần rong huyết dai dẳng. Khám thấy cổ tử cung đóng, thân tử cung hơi to. Việc nào cần thực hiện nào dưới đây?", options: ["Chọc dò cùng đồ sau.", "Chụp buồng tử cung-vòi trứng có cản quang.", "Siêu âm vùng chậu.", "Nội soi ổ bụng."], answer: 2, explanation: "Rong huyết kéo dài sau sẩy thai thường do sót nhau. Siêu âm là phương pháp chẩn đoán hình ảnh không xâm lấn, hiệu quả nhất để kiểm tra lòng tử cung có còn sót mô thai hay không." },
+            { question: "Một phụ nữ có thai 8 tuần, ra huyết từ buồng tử cung, xét nghiệm nào sau đây KHÔNG cần thiết:", options: ["Chorionic gonadotropin.", "Estriol trong plasma.", "Progesterone trong máu.", "Siêu âm."], answer: 1, explanation: "Estriol chủ yếu được sản xuất bởi gan của thai nhi và nhau thai, nồng độ của nó chỉ tăng cao và có ý nghĩa ở giai đoạn sau của thai kỳ. Xét nghiệm này không có giá trị ở thai 8 tuần." },
+            { question: "Đối với một phụ nữ bị sẩy thai liên tiếp từ 3 lần trở lên, chọn câu SAI:", options: ["Nguy cơ sẩy thai cho thai kỳ sau là khoảng 30%.", "Nếu thai kỳ sau dưỡng được, nguy cơ sanh non gia tăng.", "Nên làm nhiễm sắc đồ cho cả hai vợ chồng.", "Bơm tinh trùng là giải pháp giúp dưỡng thai thành công."], answer: 3, explanation: "Bơm tinh trùng vào buồng tử cung (IUI) là một kỹ thuật hỗ trợ sinh sản để điều trị vô sinh, không phải là phương pháp để điều trị hay phòng ngừa sẩy thai liên tiếp." },
+            { question: "Triệu chứng lâm sàng của sẩy thai thực sự là:", options: ["Đau bụng từng cơn vùng hạ vị.", "Ra máu âm đạo nhiều, máu loãng lẫn máu cục", "Cổ tử cung hé mở hoặc đút lọt ngón tay", "Cổ tử cung có hình con quay và sờ thấy nhau"], answer: 3, explanation: "Cổ tử cung có hình con quay (đã xóa mở) và sờ thấy các thành phần của thai hoặc nhau là những dấu hiệu chắc chắn cho thấy quá trình sẩy thai đang diễn ra và không thể bảo tồn được nữa." },
+            { question: "Trong các bệnh nhiễm trùng sau đây bệnh nào có ít nguy cơ gây sẩy thai trong 3 tháng đầu?", options: ["Sốt rét cấp tính", "Nhiễm Toxoplasma", "Giang mai", "Thương hàn"], answer: 2, explanation: "Giang mai là một bệnh nhiễm trùng nguy hiểm cho thai kỳ, nhưng nó thường gây sẩy thai ở giai đoạn muộn hơn, thai chết lưu hoặc gây bệnh giang mai bẩm sinh cho trẻ, ít khi là nguyên nhân gây sẩy thai trong 3 tháng đầu." },
+            { question: "Chọn câu ĐÚNG: Thai dưới 8 tuần vô kinh khi sảy thai thì thường là:", options: ["Sẩy trọn bọc", "Thai ra rồi nhau ra", "Thai ra, ngoại sản mạc ra, nhau ra.", "Thai ra, rau và màng rau ra.", "Khi sảy thường dễ băng huyết nặng, sót nhau."], answer: 0, explanation: "Khi thai còn nhỏ (dưới 8-10 tuần), lớp màng rụng chưa phát triển mạnh và bám chắc vào cơ tử cung, do đó khi sẩy, toàn bộ túi thai và nhau thường được tống xuất ra ngoài cùng một lúc (sẩy trọn)." },
+            { question: "Nội tiết được lựa chọn trong điều trị doạ sẩy thai:", options: ["Progesteron tổng hợp.", "Estrogen thiên nhiên", "Estrogen tổng hợp", "Progesteron thiên nhiên", "Estrogen và Progesteron tổng hợp."], answer: 3, explanation: "Progesteron tự nhiên có tác dụng hỗ trợ nội mạc tử cung, làm giảm co bóp cơ tử cung, giúp duy trì thai kỳ. Đây là lựa chọn nội tiết phù hợp trong điều trị dọa sẩy do thiếu hụt hoàng thể." },
+            { question: "Câu nào sau đây ĐÚNG NHẤT trong đĩnh nghĩa sảy thai:", options: ["Thai sảy ra có trọng lượng < 500g", "Thai bị tống ra khỏi buồng tử cung trước thời điểm có thể sống được.", "Gọi là sảy thai khi tuổi thai < 28 tuần", "Gọi là sảy thai khi tuổi thai <22 tuần"], answer: 1, explanation: "Đây là định nghĩa tổng quát và chính xác nhất về mặt y học. Các tiêu chí về tuần tuổi (22 tuần) hay cân nặng (500g) là sự cụ thể hóa của định nghĩa 'thời điểm có thể sống được'." },
+            { question: "Điều gì quan trọng nhất trong điều trị sảy thai băng huyết:", options: ["Nạo buồng tử cung ngay để cầm máu", "Cho thuốc co hồi tử cung sau nạo buồng tử cung", "Hồi sức tích cực, truyền dịch, truyền máu đồng thời nạo buồng tử cung.", "Kháng sinh toàn thân chống nhiễm khuẩn."], answer: 2, explanation: "Trong cấp cứu sẩy thai băng huyết, phải xử trí song song hai vấn đề: vừa hồi sức chống sốc tích cực (truyền dịch, truyền máu để ổn định sinh hiệu) vừa phải giải quyết nguyên nhân gây chảy máu (nạo buồng tử cung để lấy hết nhau còn sót)." },
+            { question: "Chọn một câu sai trong theo dõi và điều trị sảy thai nhiễm khuẩn:", options: ["Điều trị kháng sinh liều cao", "Hồi sức bằng bù nước, điện giải (nếu nặng)", "Nạo kiểm tra buồng tử cung ngay", "Theo dõi nhiệt độ 3 lần/24 giờ"], answer: 2, explanation: "Nạo buồng tử cung ngay khi tình trạng nhiễm khuẩn đang nặng có thể làm vi khuẩn từ buồng tử cung lan vào máu, gây nhiễm khuẩn huyết, sốc nhiễm khuẩn. Cần phải điều trị kháng sinh liều cao ít nhất 6-8 giờ để kiểm soát nhiễm trùng trước khi can thiệp." },
+            { question: "Xét nghiệm nào dưới đây có giá trị nhất trong chẩn đoán doạ sẩy thai:", options: ["Siêu âm và công thức máu.", "Test thử thai Quick stick và siêu âm.", "Định lượng HCG và siêu âm.", "Định lượng HCG và Progesteron."], answer: 2, explanation: "Sự kết hợp giữa siêu âm (để xác nhận thai còn sống qua tim thai) và định lượng HCG (để theo dõi sự phát triển của thai) là bộ đôi xét nghiệm có giá trị nhất để chẩn đoán và tiên lượng trong dọa sẩy thai." },
+            { question: "Điều trị doạ sẩy thai bằng phương pháp sau, NGOẠI TRỪ:", options: ["Điều trị giảm co tích cực", "Sử dụng phối hợp thuốc an thần", "Không cần nằm bất động trong thời gian dùng thuốc mạnh", "Bồi dưỡng bằng chế độ ăn tốt hơn, giàu chất dinh dưỡng"], answer: 2, explanation: "Nghỉ ngơi tuyệt đối, nằm bất động tại giường là một trong những chỉ định quan trọng nhất và cơ bản nhất trong phác đồ điều trị dọa sẩy thai, giúp giảm kích thích và co bóp tử cung." },
+            { question: "Phương tiện giúp đánh giá tình trạng thai ở 3 tháng đầu tốt nhất là:", options: ["Siêu âm.", "HCG định lượng.", "Doppler.", "Định lượng Eortradiol."], answer: 0, explanation: "Siêu âm là phương pháp không xâm lấn, cho phép quan sát trực tiếp hình thái thai nhi, đo các chỉ số sinh học và đặc biệt là xác định tim thai. Đây là phương tiện tốt nhất để đánh giá sức khỏe của thai." },
+            { question: "Điều trị doạ sẩy thai 3 tháng đầu của thai kỳ là, NGOẠI TRỪ:", options: ["Nằm nghỉ.", "Kiêng giao hợp.", "Vitamine.", "Thuốc giảm co."], answer: 2, explanation: "Bổ sung vitamin là cần thiết cho một thai kỳ khỏe mạnh nói chung, nhưng nó không phải là một biện pháp điều trị trực tiếp tình trạng dọa sẩy thai (một tình trạng cấp tính cần giảm co, nghỉ ngơi)." },
+            { question: "Một phụ nữ đến phòng cấp cứu, khám thấy thai 10 tuần, đau bụng, ra huyết âm đạo, cổ tử cung mở bọc thai thập thò cổ tử cung. Chẩn đoán đúng nhất là:", options: ["Doạ sẩy thai.", "Sẩy thai khó tránh.", "Sẩy thai không hoàn toàn", "Sẩy thai đang tiến triển."], answer: 3, explanation: "Tập hợp các triệu chứng: đau bụng từng cơn, ra huyết, cổ tử cung đã mở và thấy sản phẩm của thai nghén thập thò ở lỗ cổ tử cung là những dấu hiệu điển hình của một cuộc sẩy thai đang diễn ra." },
+            { question: "Dấu hiệu chắc chắn để chẩn đoán sẩy thai không có khả năng điều trị bảo tồn là:", options: ["Đau bụng", "Ra huyết đen âm đạo.", "Tử cung nhỏ hơn so với tuổi thai.", "Cổ tử cung hình con quay."], answer: 3, explanation: "Cổ tử cung hình con quay có nghĩa là cổ tử cung đã bị xóa và mở, đoạn dưới đã thành lập. Đây là dấu hiệu cho thấy quá trình sẩy thai là không thể đảo ngược." },
+            { question: "Chuyển dạ trong hở eo tử cung có các đặc điểm sau, NGOẠI TRỪ:", options: ["Thường sảy ra vào 3 tháng đầu thai kỳ.", "Thường có ối vỡ sớm mà không có đau bụng.", "Chuyển dạ tiến triển nhanh, sinh nhanh.", "Không có dấu hiệu chết thai trước chuyển dạ."], answer: 0, explanation: "Hở eo tử cung là nguyên nhân gây sẩy thai đặc trưng ở tam cá nguyệt thứ hai (từ tuần 16-22), không phải ở 3 tháng đầu thai kỳ." },
+            { question: "Khâu vòng cổ tử cung có những tai biến biến sau, NGOẠI TRỪ:", options: ["Ối vỡ sớm, nhiễm trùng.", "Thai chết sau khi khâu.", "Chuyển dạ sinh non.", "Xơ chai cổ tử cung."], answer: 1, explanation: "Thai chết là một chống chỉ định của thủ thuật khâu vòng cổ tử cung, tức là không được thực hiện thủ thuật nếu thai đã chết. Do đó, đây không phải là một tai biến của thủ thuật." },
+            { question: "Triệu chứng có giá trị nhất để phân biệt giữa thể giả sẩy thai của chửa ngoài tử cung và sẩy thai là:", options: ["Đau âm ỉ ở một hố chậu.", "Ra máu âm đạo ít một.", "Tử cung to hơn bình thường.", "Xét nghiệm tổ chức nạo có gai rau."], answer: 3, explanation: "Sự hiện diện của gai rau trong mô nạo từ buồng tử cung là bằng chứng không thể chối cãi của một thai kỳ trong tử cung. Điều này giúp loại trừ hoàn toàn chẩn đoán chửa ngoài tử cung." },
+            { question: "Điều trị doạ sẩy thai thích hợp nhất bằng phương pháp sau, NGOẠI TRỪ:", options: ["Nghỉ ngơi tuyệt đối tại giường.", "Thuốc giảm co bóp tử cung", "Truyền đạm để nâng cao thể trạng", "Thuốc an thần."], answer: 2, explanation: "Truyền đạm chỉ được chỉ định khi bệnh nhân có tình trạng suy kiệt, nôn ói nhiều không ăn uống được. Đây không phải là phương pháp điều trị thường quy cho mọi trường hợp dọa sẩy." },
+            { question: "Điều trị sẩy thai băng huyết tốt nhất là:", options: ["Nạo buồng tử cung để cầm máu.", "Truyền máu.", "Truyền máu và nạo sạch tử cung", "Cắt tử cung bán phần."], answer: 2, explanation: "Phác đồ điều trị tối ưu là phải thực hiện song song: vừa hồi sức chống sốc mất máu bằng cách truyền máu và dịch, vừa can thiệp nạo sạch buồng tử cung để loại bỏ nguyên nhân gây chảy máu (sót nhau)." },
+            { question: "Điều trị sảy thai nhiễm trùng tốt nhất là:", options: ["Cắt tử cung bán phần.", "Kháng sinh liều cao.", "Truyền máu và nạo buồng tử cung.", "Điều trị kháng sinh liều cao sau đó nạo buồng tử cung"], answer: 3, explanation: "Nguyên tắc cơ bản là phải kiểm soát tình trạng nhiễm trùng trước khi can thiệp vào buồng tử cung. Do đó, cần dùng kháng sinh phổ rộng, liều cao trước, sau đó mới tiến hành nạo buồng tử cung để tránh làm nhiễm trùng lan rộng." },
+            { question: "Chẩn đoán sảy thai thực sự dựa vào các triệu chứng sau, NGOẠI TRỪ:", options: ["Định lượng HCG ( + )", "Đau bụng từng cơn ở vùng hạ vị", "Ra huyết đỏ loãng lẫn huyết cục", "Khám thấy cổ tử cung mở lỗ ngoài"], answer: 0, explanation: "Định lượng HCG (+) chỉ xác nhận là có thai. Nó không cho biết vị trí của thai (trong hay ngoài tử cung) cũng như tình trạng của thai (dọa sẩy, đang sẩy, hay thai lưu)." },
+            { question: "Chẩn đoán doạ sảy thai dựa vào các triệu chứng sau, NGOẠI TRỪ:", options: ["Đau âm ỉ khắp bụng", "Ra huyết đỏ ở âm đạo ít một", "Cổ tử cung dài", "Đặt mỏ vịt chỉ thấy huyết từ buồng tử cung ra."], answer: 0, explanation: "Triệu chứng đau trong dọa sẩy thai thường khu trú ở vùng hạ vị (vùng tử cung), không phải là đau lan tỏa khắp bụng. Đau khắp bụng có thể là dấu hiệu của bệnh lý khác." },
+            { question: "Một sản phụ có tuổi thai 10 tuần ra máu âm đạo. Phương tiện cận lâm sàng nào sau đây có thể cho biết chắc chắn thai còn sống hay không?", options: ["Định lượng HCG trong nước tiểu", "Định lượng Estradiol nước tiểu", "Xét nghiệm chỉ số nhân đông, ái toan", "Siêu âm"], answer: 3, explanation: "Siêu âm là phương pháp duy nhất có thể quan sát trực tiếp hoạt động của tim thai. Nghe hoặc thấy được tim thai là bằng chứng chắc chắn nhất cho thấy thai còn sống." },
+            { question: "Khâu eo tử cung ở phụ nữ có thai bị hở eo tử cung khi tuổi thai mấy tuần:", options: ["10", "12", "14", "16"], answer: 2, explanation: "Thời điểm lý tưởng để thực hiện khâu vòng cổ tử cung là từ 14-16 tuần. Lúc này, nguy cơ sẩy thai do các nguyên nhân khác đã giảm, và tử cung chưa quá to, giúp thủ thuật dễ dàng và an toàn hơn." },
+            { question: "Chọn câu ĐÚNG về điều trị dọa sẩy thai", options: ["Tránh giao hợp ít nhất là 2 tuần sau khi ngưng ra máu", "nên dùng Progenteron tự nhiên nhằm giảm co bóp tử cung", "Dùng thuốc giảm co loại beta- mimetic", "Cho nằm nghỉ ngơi, dùng vitamin"], answer: 1, explanation: "Trong các trường hợp dọa sẩy thai do suy hoàng thể, việc bổ sung Progesteron tự nhiên có tác dụng hỗ trợ nội mạc tử cung và làm dịu các cơn co tử cung, giúp duy trì thai kỳ." },
+            { question: "Nguy cơ gây dị dạng thai nhi do thuốc xảy ra nhiều nhất ở giai đoạn nào của thai kỳ", options: ["02 tuần đầu sau thụ tinh", "08 tuần đầu sau thụ tinh", "03 tháng giữa", "03 tháng cuối"], answer: 1, explanation: "Giai đoạn từ tuần thứ 3 đến tuần thứ 8 sau thụ tinh là giai đoạn hình thành các cơ quan (organogenesis). Phôi thai cực kỳ nhạy cảm với các tác nhân gây hại (thuốc, hóa chất, tia xạ...) trong giai đoạn này." },
+            { question: "Tất cả các trường hợp doạ sảy thai đều được điều trị bằng :", options: ["Thuốc nội tiết Progesteron.", "Oestrogen.", "Papaverinclohydrat.", "Khâu vòng CTC.", "Vitamin K."], answer: 2, explanation: "Papaverin là một thuốc giảm co cơ trơn không đặc hiệu, được sử dụng rộng rãi trong điều trị dọa sẩy thai để làm giảm các cơn co tử cung, bất kể nguyên nhân là gì." },
+            { question: "May vòng eo tử cung để điều trị hở eo tử cung thường được thực hiện vào thời điểm nào của thai kỳ?", options: ["Tuần lễ vô kinh thứ 8.", "Tuần lễ vô kinh thứ 10.", "Tuần lễ vô kinh thứ 14.", "Tuần lễ vô kinh thứ 18.", "Tuần lễ vô kinh thứ 22."], answer: 2, explanation: "Thời điểm tối ưu để may vòng eo tử cung là khoảng 14-16 tuần. Thực hiện sớm hơn có thể can thiệp vào một thai kỳ vốn sẽ sẩy tự nhiên do nguyên nhân khác; thực hiện muộn hơn thì tử cung đã to, thủ thuật khó và nguy cơ cao hơn." },
+            { question: "Chống chỉ định khâu vòng eo tử cung trong trường hợp nào sau đây:", options: ["Hở eo tử cung do nguyên nhân bẩm sinh.", "Bệnh nhân có tiền căn nạo thai nhiều lần.", "Có cơn co tử cung nhẹ.", "Cổ tử cung đã hở rộng hơn 1 ngón tay."], answer: 2, explanation: "Sự hiện diện của cơn co tử cung là một chống chỉ định tuyệt đối của khâu vòng. Khâu vòng trong khi có cơn co có thể làm tăng áp lực buồng ối, gây vỡ ối hoặc thậm chí vỡ tử cung." },
+            { question: "Sẩy thai sớm chiếm tỷ lệ:", options: ["5% các thai kỳ", "10% các thai kỳ", "15% các thai kỳ", "20% các thai kỳ", "25% các thai kỳ"], answer: 2, explanation: "Các thống kê y khoa cho thấy khoảng 15-20% các thai kỳ được chẩn đoán lâm sàng sẽ kết thúc bằng sẩy thai, và phần lớn trong số đó là sẩy thai sớm (trước 12 tuần)." },
+            { question: "Tỷ lệ sảy thai do rối loạn nhiễm sắc thể là:", options: ["20%", "25%", "30%", "35%", "40%"], answer: 1, explanation: "Bất thường nhiễm sắc thể là một trong những nguyên nhân chính gây sẩy thai. Tỷ lệ này có thể thay đổi trong các nghiên cứu, nhưng 25% là một con số được công nhận." },
+            { question: "Progesteron liều cao dùng trong trường hợp doạ sẩy có thể:", options: ["Giúp cho phôi thai tiếp tục phát triển", "Giúp cho nhau tiếp tục hoạt động tốt", "Kích thích hoàng thể thai kỳ hoạt đông tốt hơn", "Giới hạn được độ lớn của khối máu tụ sau nhau", "Nếu thai chết thì có thể lưu lại lâu trong buồng tử cung."], answer: 4, explanation: "Nếu thai đã ngừng phát triển (chết lưu), việc sử dụng progesteron ngoại sinh sẽ ức chế các cơn co tử cung tự nhiên nhằm tống thai ra ngoài, dẫn đến tình trạng thai bị giữ lại trong buồng tử cung lâu hơn." },
+            { question: "Tìm câu trả lời SAI: khi sảy thai nhiễm trùng:", options: ["Phải điều trị kháng sinh liều cao trước khi nạo buồng tử cung.", "Dễ bị thủng tử cung khi nong nạo.", "Dễ bị nhiễm khuẩn", "Cần nong, gắp nạo thai ngay để tránh nguy cơ nhiễm trùng", "Sau nạo phải gởi tổ chức để làm giải phẫu bệnh."], answer: 3, explanation: "Đây là một xử trí sai lầm và nguy hiểm. Can thiệp nạo ngay khi đang nhiễm trùng nặng có thể đẩy vi khuẩn vào máu gây nhiễm khuẩn huyết. Cần phải điều trị kháng sinh tích cực để kiểm soát nhiễm trùng trước." },
+            { question: "Một phụ nữ 30 tuổi, chậm kinh 10 ngày, đã tự thử HCG (+), 2 ngày nay thấy ra máu âm đạo màu đen, ít một ngoài ra không có triệu chứng nào khác. Khám thấy cổ tử cung đóng, thân tử cung mềm, tương ứng với tuổi thai. Chẩn đoán được nghĩ đến nhiều nhất là:", options: ["Thai chết lưu", "Dọa sảy thai", "Chửa ngoài tử cung", "Chửa trứng"], answer: 1, explanation: "Các triệu chứng (có thai, ra máu ít, không đau bụng hoặc tức nhẹ, cổ tử cung đóng, tử cung tương ứng tuổi thai) là bộ ba kinh điển của dọa sẩy thai ở giai đoạn rất sớm." },
+            { question: "Tỷ lệ sẩy thai do rối loạn nhiễm sắc thể là:", options: ["20%.", "30%.", "40%.", "Trên 50%."], answer: 3, explanation: "Các nghiên cứu chuyên sâu về sẩy thai sớm (trong 3 tháng đầu) cho thấy hơn 50% nguyên nhân là do các bất thường về số lượng hoặc cấu trúc nhiễm sắc thể của phôi thai." },
+            { question: "Xét nghiệm không cần làm đối với sẩy thai là:", options: ["HBsAg/máu.", "VDRL.", "Tosoplasmose.", "Mycopplasmose."], answer: 3, explanation: "Nhiễm Mycoplasma có thể liên quan đến một số vấn đề sản phụ khoa, nhưng nó không được xem là nguyên nhân phổ biến gây sẩy thai và không phải là xét nghiệm thường quy trong khảo sát nguyên nhân sẩy thai." },
+            { question: "Đặc điểm giải phẫu bệnh lý của sảy thai 3 - 4 tháng đầu là:", options: ["Thai và rau bị tống ra khỏi tử cung cùng một lúc", "Thai bị tống ra khỏi tử cung sau đó là rau.", "Thai bị tống ra khỏi tử cung sau đó là rau và sản dịch", "Thai và rau bị tống ra khỏi tử cung không theo quy luật nào"], answer: 2, explanation: "Ở tuổi thai này, nhau đã bám tương đối chắc vào thành tử cung. Do đó, thai thường bị tống ra trước, sau đó tử cung tiếp tục co bóp để bong nhau và tống nhau ra ngoài, kèm theo sản dịch." },
+            { question: "Tuổi thai tốt nhất để khâu vòng cổ tử cung là:", options: ["Tuần lễ thứ 8.", "Tuần lễ thứ 10.", "Tuần lễ thứ 14.", "Tuần lễ thứ 18."], answer: 2, explanation: "Thời điểm lý tưởng để khâu vòng cổ tử cung là từ 14-16 tuần. Tuần thứ 14 là một lựa chọn tối ưu trong các đáp án được đưa ra." },
+            { question: "Một sản phụ 25 tuổi sẩy thai 3 lần, các lần sẩy thai sau tuổi thai đều lớn hơn các lần sẩy thai trước, siêu âm thì tử cung và phần phụ bình thường, chụp tử cung có cản quang không thấy bất thường gì. Theo bạn nguyên nhân sẩy thai của sản phụ này là:", options: ["Hở eo tử cung", "Tử cung kém phát triển", "Có u xơ tử cung dưới niêm mạc", "Tử cung dị dạng"], answer: 1, explanation: "Đặc điểm sẩy thai liên tiếp mà tuổi thai ngày càng lớn hơn (ví dụ lần 1 sẩy lúc 12 tuần, lần 2 lúc 10 tuần...) gợi ý đến tình trạng tử cung không đủ khả năng nuôi dưỡng thai lớn hơn, một đặc điểm của tử cung kém phát triển (tử cung nhi tính)." },
+            { question: "Cách xử trí sẩy thai băng huyết nào sau đây SAI:", options: ["Cho kháng sinh chờ hết sốt nạo buồng tử cung", "Hồi sức tích cực và nạo buồng tử cung cầm máu", "Dùng thuốc co hồi tử cung và cầm máu", "Kháng sinh toàn thân sau nạo từ 5 đến 7 ngày"], answer: 0, explanation: "Đây là một xử trí sai lầm. Trong sẩy thai băng huyết (chảy máu ồ ạt), ưu tiên hàng đầu là phải cầm máu ngay lập tức bằng cách nạo buồng tử cung, đồng thời hồi sức. Trì hoãn việc nạo sẽ khiến bệnh nhân chết vì mất máu." },
+            { question: "Gọi là sẩy thai sớm khi thai bị sẩy trước tuần lễ vô kinh thứ mấy:", options: ["6", "10", "12", "16"], answer: 2, explanation: "Theo định nghĩa y khoa phổ biến và được sử dụng rộng rãi nhất, sẩy thai sớm được tính là khi thai sẩy trước tuần lễ thứ 12 của thai kỳ." },
+            { question: "Một phụ nữ 20 tuổi đến khám vì ra máu âm đạo, ngoài ra không còn triệu chứng lâm sàng bất thường nào khác. Kinh cuối của cô ta cách đây 8 tuần. Khám thấy cổ tử cung đóng kín, thân tử cung lớn hơn bình thường, ra ít máu. Chẩn đoán được nghĩ đến nhiều nhất là:", options: ["Dọa sẩy thai", "Thai trong ổ bụng", "Thai ngoài tử cung chưa vỡ", "Có kinh trở lại"], answer: 2, explanation: "Ra máu âm đạo trong những tháng đầu thai kỳ kèm theo tử cung to không tương xứng (có thể do phản ứng nội tiết) là những dấu hiệu quan trọng cần phải nghĩ đến thai ngoài tử cung để tránh bỏ sót chẩn đoán." },
+            { question: "Một sản phụ 24 tuổi mất kinh 3 tháng đau bụng vùng hạ vị, ra máu âm đạo lượng ít, vào trạm y tế xã khám thấy cổ tử cung còn dài đóng kín kích thước tử cung tương ứng với tuổi thai. Hướng xử trí tại tuyến xã là, NGOẠI TRỪ:", options: ["Nằm nghỉ tuyệt đối, ăn nhẹ chống táo bón.", "Tư vấn cho sản phụ", "Cho thuốc giảm co", "Chấm dứt thai kỳ ngay bằng nong nạo"], answer: 3, explanation: "Đây là một trường hợp dọa sẩy thai. Chấm dứt thai kỳ là hành động sai lầm, đi ngược lại với mục tiêu điều trị là giữ thai. Hơn nữa, tuyến xã không đủ điều kiện để thực hiện thủ thuật này." }
+        ];
+
+        const quizForm = document.getElementById('quiz-form');
+        const submitBtn = document.getElementById('submit-btn');
+        const retryBtn = document.getElementById('retry-btn');
+        const resultsContainer = document.getElementById('results-container');
+        const scoreText = document.getElementById('score-text');
+
+        function loadQuiz() {
+            let quizHTML = '';
+            quizData.forEach((q, index) => {
+                quizHTML += `
+                    <div id="question-${index}" class="bg-white p-6 rounded-lg shadow-md">
+                        <p class="font-semibold text-lg mb-4">${index + 1}. ${q.question}</p>
+                        <div class="space-y-3">
+                `;
+                q.options.forEach((option, optionIndex) => {
+                    quizHTML += `
+                        <div>
+                            <input type="radio" name="q${index}" id="q${index}o${optionIndex}" value="${optionIndex}">
+                            <label for="q${index}o${optionIndex}" class="option-label block w-full p-4 border-2 border-slate-200 rounded-lg hover:bg-sky-50 hover:border-sky-300">
+                                ${option}
+                            </label>
+                        </div>
+                    `;
+                });
+                quizHTML += `</div><div class="explanation-container mt-4"></div></div>`;
+            });
+            quizForm.innerHTML = quizHTML;
+        }
+        
+        function handleSubmit() {
+            let score = 0;
+            const radioButtons = quizForm.querySelectorAll('input[type="radio"]');
+            
+            radioButtons.forEach(radio => {
+                radio.disabled = true;
+            });
+
+            quizData.forEach((q, index) => {
+                const questionBlock = document.getElementById(`question-${index}`);
+                const selectedOption = quizForm.querySelector(`input[name="q${index}"]:checked`);
+                const labels = questionBlock.querySelectorAll('.option-label');
+                const explanationContainer = questionBlock.querySelector('.explanation-container');
+
+                const correctLabel = labels[q.answer];
+                correctLabel.classList.add('correct');
+                
+                let explanationHTML = `<div class="explanation p-4 rounded-md"><p class="font-bold">Giải thích:</p><p>${q.explanation}</p></div>`;
+                
+                if (selectedOption) {
+                    const selectedValue = parseInt(selectedOption.value);
+                    const selectedLabel = labels[selectedValue];
+                    
+                    if (selectedValue === q.answer) {
+                        score++;
+                    } else {
+                        selectedLabel.classList.add('incorrect');
+                    }
+                }
+                
+                explanationContainer.innerHTML = explanationHTML;
+            });
+            
+            scoreText.textContent = `Bạn đã trả lời đúng ${score} trên ${quizData.length} câu`;
+            resultsContainer.classList.remove('hidden');
+            submitBtn.classList.add('hidden');
+            retryBtn.classList.remove('hidden');
+
+            document.getElementById('top').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function handleRetry() {
+            resultsContainer.classList.add('hidden');
+            submitBtn.classList.remove('hidden');
+            retryBtn.classList.add('hidden');
+            
+            // We are not resetting the score variable as it's locally scoped in handleSubmit
+
+            quizData.forEach((q, index) => {
+                const questionBlock = document.getElementById(`question-${index}`);
+                const labels = questionBlock.querySelectorAll('.option-label');
+                const explanationContainer = questionBlock.querySelector('.explanation-container');
+                const radioButtons = questionBlock.querySelectorAll('input[type="radio"]');
+
+                labels.forEach(label => {
+                    label.classList.remove('correct', 'incorrect');
+                });
+
+                radioButtons.forEach(radio => {
+                    radio.checked = false;
+                    radio.disabled = false;
+                });
+                
+                explanationContainer.innerHTML = '';
+            });
+
+            document.getElementById('top').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        submitBtn.addEventListener('click', handleSubmit);
+        retryBtn.addEventListener('click', handleRetry);
+
+        // Load the quiz on page start
+        loadQuiz();
+    </script>
+</body>
+</html>
+
